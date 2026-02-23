@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kudla Events — Mangaluru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --orange:      #F97316;
+      --orange-glow: rgba(249,115,22,0.25);
+      --gold:        #FBBF24;
+      --dark:        #0A0A0A;
+      --surface:     #111111;
+      --card:        #161616;
+      --border:      #222222;
+      --muted:       #555555;
+      --text:        #E5E5E5;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+    .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-badge {
+      width: 36px; height: 36px;
+      background: var(--orange);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; color: #fff; flex-shrink: 0;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: var(--orange);
+      border-radius: 50%;
+      animation: livePulse 2s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(249,115,22,0.7); }
+      50%      { box-shadow: 0 0 0 5px rgba(249,115,22,0); }
+    }
+
+    /* Hero */
+    .hero-gradient {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(249,115,22,0.18) 0%, transparent 70%), var(--dark);
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 10vw, 7rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+    }
+    .hero-underline {
+      height: 3px; width: 80px;
+      background: linear-gradient(90deg, var(--orange), var(--gold), transparent);
+      border-radius: 2px;
+    }
+
+    /* Search */
+    .search-outer { position: relative; }
+    .search-icon {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none; transition: color 0.2s;
+    }
+    .search-outer:focus-within .search-icon { color: var(--orange); }
+    #searchInput {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px 13px 48px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; color: var(--text); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #searchInput:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 4px var(--orange-glow);
+    }
+    #searchInput::placeholder { color: var(--muted); }
+
+    /* Pills */
+    .pill {
+      padding: 6px 18px; border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: transparent; color: #999;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .pill:hover { border-color: var(--orange); color: var(--orange); }
+    .pill.active {
+      background: var(--orange); border-color: var(--orange); color: #fff;
+      box-shadow: 0 4px 16px rgba(249,115,22,0.35);
+    }
+
+    /* Grid */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    /* Card */
+    .event-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: cardIn 0.4s ease both;
+    }
+    .event-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(249,115,22,0.2);
+      border-color: rgba(249,115,22,0.25);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .event-card:nth-child(1) { animation-delay:.03s }
+    .event-card:nth-child(2) { animation-delay:.07s }
+    .event-card:nth-child(3) { animation-delay:.11s }
+    .event-card:nth-child(4) { animation-delay:.15s }
+    .event-card:nth-child(5) { animation-delay:.19s }
+    .event-card:nth-child(6) { animation-delay:.23s }
+    .event-card:nth-child(7) { animation-delay:.27s }
+    .event-card:nth-child(8) { animation-delay:.31s }
+    .event-card:nth-child(9) { animation-delay:.35s }
+
+    .card-img-wrap {
+      position: relative; aspect-ratio: 16/9;
+      overflow: hidden; background: #1a1a1a;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+    .event-card:hover .card-img-wrap img { transform: scale(1.06); }
+    .card-img-wrap::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(22,22,22,0.65) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #191919, #1f1f1f);
+      color: var(--muted); font-size: 0.75rem;
+    }
+    .cat-badge {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      background: rgba(249,115,22,0.9);
+      backdrop-filter: blur(6px);
+      color: #fff; font-size: 0.68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex; flex-direction: column; flex: 1; gap: 0;
+    }
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem; line-height: 1.1;
+      letter-spacing: 0.03em; color: #f0f0f0; margin-bottom: 10px;
+    }
+    .meta {
+      display: flex; align-items: flex-start; gap: 7px;
+      font-size: 0.8rem; color: #888; line-height: 1.35; margin-bottom: 6px;
+    }
+    .meta svg { flex-shrink: 0; margin-top: 1px; }
+    .btn-map {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 500;
+      color: var(--orange);
+      text-decoration: none;
+      margin-top: 2px;
+      margin-bottom: 2px;
+      transition: color 0.18s, gap 0.18s;
+    }
+    .btn-map:hover { color: var(--gold); gap: 9px; }
+    .card-desc {
+      font-size: 0.82rem;
+      color: #777;
+      line-height: 1.6;
+      margin-top: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .btn-register {
+      display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px;
+      background: var(--orange); color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; padding: 10px 20px;
+      border-radius: 10px; border: none; cursor: pointer;
+      transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+      margin-top: auto;
+    }
+    .btn-register:hover {
+      background: #ea6a0a; transform: scale(1.02);
+      box-shadow: 0 8px 24px rgba(249,115,22,0.4);
+    }
+
+    /* Loader */
+    #loader {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; padding: 100px 20px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    .spin {
+      width: 44px; height: 44px;
+      border: 3px solid #1e1e1e;
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Count */
+    .event-count { font-size: 0.82rem; color: var(--muted); margin-bottom: 24px; }
+    .event-count span { color: var(--orange); font-weight: 600; }
+
+    /* Error */
+    .error-banner {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 12px; padding: 14px 20px;
+      color: #fca5a5; font-size: 0.85rem; line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 20px; text-align: center;
+      color: var(--muted); font-size: 0.82rem; line-height: 1.8;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="logo-badge">KE</div>
+      <div>
+        <div class="font-display" style="font-size:1.5rem;color:#fff;line-height:1;">Kudla Events</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+          <span class="live-dot"></span>
+          <span style="font-size:0.72rem;color:var(--muted);">Mangaluru, Karnataka</span>
+        </div>
+      </div>
+    </div>
+    <div id="headerCount" style="font-size:0.78rem;color:var(--muted);"></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero-gradient" style="padding:64px 24px 52px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="hero-underline" style="margin-bottom:20px;"></div>
+    <h1 class="hero-title" style="color:#fff;">
+      What's On In<br/><span style="color:var(--orange);">Mangaluru</span>
+    </h1>
+    <p style="margin-top:18px;font-size:0.95rem;color:var(--muted);max-width:440px;line-height:1.7;">
+      Discover live events, cultural shows, sports, food fests, and more — all happening in your city.
+    </p>
+    <!-- Search -->
+    <div style="margin-top:36px;max-width:560px;" class="search-outer">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="searchInput" type="text" placeholder="Search by event name or category…" autocomplete="off"/>
+    </div>
+    <!-- Pills -->
+    <div id="pillBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"></div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main style="max-width:1200px;margin:0 auto;padding:40px 24px 80px;">
+  <div id="loader">
+    <div class="spin"></div>
+    <span>Loading events from Google Sheets…</span>
+  </div>
+  <div id="contentArea" style="display:none;">
+    <div class="event-count" id="countLabel"></div>
+    <div class="events-grid" id="eventsGrid"></div>
+    <div id="emptyState" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:80px 20px;color:var(--muted);text-align:center;">
+      <svg width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <p style="font-size:1.1rem;font-weight:500;color:#666;">No events found</p>
+      <p style="font-size:0.85rem;">Try a different keyword or clear the filters.</p>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="font-display" style="font-size:1.4rem;color:var(--orange);margin-bottom:4px;">Kudla Events</div>
+  Mangaluru's home for live experiences &nbsp;·&nbsp; Tulu Nadu's premier event hub<br/>
+  <span style="color:#2a2a2a;">Made with ♥ for the Coast</span>
+</footer>
+
+<script>
+  // ═══════════════════════════════════════════════
+  //  CSV_URL — Your Google Sheet published as CSV
+  // ═══════════════════════════════════════════════
+  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS3rMRQs7ocVswD8-bTwr9uidUik8DKeu0R_MphvJEMcPY6iA8U7RLkk8togj8MXbYQNu3QrPH1F8zD/pub?gid=0&single=true&output=csv';
+
+  let allEvents      = [];
+  let activeCategory = 'All';
+
+  // ── CSV Parser ──
+  function parseCSV(raw) {
+    const lines = raw.trim().split(/\r?\n/);
+    if (lines.length < 2) return [];
+
+    function parseLine(line) {
+      const fields = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === ',' && !inQ) {
+          fields.push(cur.trim()); cur = '';
+        } else cur += ch;
+      }
+      fields.push(cur.trim());
+      return fields;
+    }
+
+    // Normalise headers: lowercase, no spaces/specials
+    const headers = parseLine(lines[0]).map(h =>
+      h.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9]/g,'')
+    );
+
+    return lines.slice(1).filter(l => l.trim()).map(line => {
+      const vals = parseLine(line);
+      const obj  = {};
+      headers.forEach((h, i) => { obj[h] = (vals[i] || '').trim(); });
+      return obj;
+    });
+  }
+
+  // ── Flexible field getter ──
+  function field(ev, ...keys) {
+    for (const k of keys) {
+      const n = k.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9]/g,'');
+      if (ev[n] !== undefined && ev[n] !== '') return ev[n];
+    }
+    return '';
+  }
+
+  // ── Icon SVGs ──
+  const svgCal = `<svg width="13" height="13" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  const svgPin = `<svg width="13" height="13" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const svgArr = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+
+  // ── Build one card ──
+  function buildCard(ev) {
+    const title   = field(ev, 'title','name','eventname','event');
+    const date    = field(ev, 'date','eventdate','datetime');
+    const venue   = field(ev, 'venue','location','place');
+    const cat     = field(ev, 'category','type','genre');
+    const img     = field(ev, 'image','imageurl','img','photo','thumbnail');
+    const regLink = field(ev, 'registrationlink','registration','link','registerlink','reglink','url');
+    const desc    = field(ev, 'description','desc','details','about','summary','eventdescription');
+    const mapLink = field(ev, 'maplink','map','mapsurl','locationurl','mapurl','googlemaps');
+
+    const imgSection = img
+      ? `<img src="${img}" alt="${title}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"  />
+         <div class="img-placeholder" style="display:none;">
+           <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 4-4 4 4 4-4 4 4"/><circle cx="8.5" cy="13.5" r="1.5"/></svg>
+           <span>Image unavailable</span>
+         </div>`
+      : `<div class="img-placeholder">
+           <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 4-4 4 4 4-4 4 4"/><circle cx="8.5" cy="13.5" r="1.5"/></svg>
+           <span>No image</span>
+         </div>`;
+
+    const btnHTML = regLink
+      ? `<div class="card-divider"></div>
+         <a class="btn-register" href="${regLink}" target="_blank" rel="noopener noreferrer">
+           ${svgArr} Register Now
+         </a>`
+      : '';
+
+    const card = document.createElement('div');
+    card.className    = 'event-card';
+    card.dataset.title = title.toLowerCase();
+    card.dataset.cat   = cat.toLowerCase();
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        ${imgSection}
+        ${cat ? `<span class="cat-badge">${cat}</span>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${title || 'Untitled Event'}</div>
+        ${date    ? `<div class="meta">${svgCal}<span>${date}</span></div>` : ''}
+        ${venue   ? `<div class="meta">${svgPin}<span>${venue}</span></div>` : ''}
+        ${mapLink ? `<a class="btn-map" href="${mapLink}" target="_blank" rel="noopener noreferrer">
+                       <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                       View on Map
+                       <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                     </a>` : ''}
+        ${desc    ? `<p class="card-desc">${desc}</p>` : ''}
+        ${btnHTML}
+      </div>`;
+    return card;
+  }
+
+  // ── Render / Filter ──
+  function render() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const grid  = document.getElementById('eventsGrid');
+    const empty = document.getElementById('emptyState');
+    const label = document.getElementById('countLabel');
+    const hdr   = document.getElementById('headerCount');
+
+    const filtered = allEvents.filter(ev => {
+      const t = field(ev,'title','name','eventname','event').toLowerCase();
+      const c = field(ev,'category','type','genre').toLowerCase();
+      const matchCat   = activeCategory === 'All' || c === activeCategory.toLowerCase();
+      const matchQuery = !query || t.includes(query) || c.includes(query);
+      return matchCat && matchQuery;
+    });
+
+    grid.innerHTML = '';
+    filtered.forEach(ev => grid.appendChild(buildCard(ev)));
+
+    const n = filtered.length;
+    label.innerHTML  = n > 0 ? `Showing <span>${n}</span> event${n !== 1 ? 's' : ''}` : '';
+    hdr.textContent  = `${n} event${n !== 1 ? 's' : ''}`;
+    empty.style.display = n === 0 ? 'flex' : 'none';
+    grid.style.display  = n === 0 ? 'none'  : '';
+  }
+
+  // ── Build category pills ──
+  function buildPills() {
+    const cats = ['All', ...new Set(
+      allEvents.map(ev => field(ev,'category','type','genre')).filter(Boolean)
+    )];
+    const bar = document.getElementById('pillBar');
+    bar.innerHTML = '';
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (cat === 'All' ? ' active' : '');
+      btn.textContent = cat;
+      btn.addEventListener('click', () => {
+        activeCategory = cat;
+        bar.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  // ── Fetch CSV → Parse → Render ──
+  async function init() {
+    const loader      = document.getElementById('loader');
+    const contentArea = document.getElementById('contentArea');
+
+    try {
+      const res = await fetch(CSV_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status} — check your CSV_URL`);
+      const raw = await res.text();
+      allEvents = parseCSV(raw);
+      if (allEvents.length === 0) throw new Error('Sheet appears empty or columns not recognised.');
+
+      loader.style.display      = 'none';
+      contentArea.style.display = 'block';
+      buildPills();
+      render();
+
+    } catch (err) {
+      console.error('Kudla Events error:', err);
+      loader.style.display      = 'none';
+      contentArea.style.display = 'block';
+
+      const banner = document.createElement('div');
+      banner.className = 'error-banner';
+      banner.innerHTML = `<strong>⚠ Could not load events.</strong> ${err.message}<br/>
+        Make sure the sheet is published via <em>File → Share → Publish to web → CSV</em>
+        and that <code>CSV_URL</code> is correct.`;
+      document.getElementById('eventsGrid').before(banner);
+    }
+  }
+
+  document.getElementById('searchInput').addEventListener('input', render);
+  init();
+</script>
+</body>
+</html>
